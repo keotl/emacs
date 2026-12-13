@@ -14,19 +14,22 @@
                '(nimscript-mode . ("nimlangserver" "--stdio")))
   )
 
+;; Example .dir-locals.el entry: ((nim-mode . ((nim-indent-offset . 2))))
 (defun nimpretty-buffer ()
-  "Format the current buffer with nimpretty.
+  "Format the current buffer with nimpretty using `nim-indent-offset'.
 Formats a temp copy so unsaved changes are kept and point is preserved."
   (interactive)
   (unless (executable-find "nimpretty")
     (user-error "nimpretty not found in PATH"))
-  (let ((tmp (make-temp-file "nimpretty" nil ".nim"))
+  (let ((indent-arg (format "--indent:%d" nim-indent-offset))
+        (tmp (make-temp-file "nimpretty" nil ".nim"))
         (buf (current-buffer)))
     (unwind-protect
         (progn
           (write-region nil nil tmp nil 'silent)
           (with-temp-buffer
-            (if (zerop (call-process "nimpretty" nil t nil tmp))
+            (if (zerop (call-process "nimpretty" nil t nil
+                                     indent-arg "--maxLineLen:100" tmp))
                 (let ((out (current-buffer)))
                   (erase-buffer)
                   (insert-file-contents tmp)
