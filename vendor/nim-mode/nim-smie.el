@@ -610,10 +610,15 @@ See also ‘smie-rules-function’ about KIND and TOKEN."
   (let ((_pos (point)))
     (skip-chars-forward " \t")
     (forward-comment (point-max))
-    (let* ((tok (smie-default-forward-token)))
-      ;; Put a terminator to restrict calculation
-      (if (< (assoc-default :line nim-smie--line-info)
-             (line-number-at-pos))
+    (let* ((tok (smie-default-forward-token))
+           (limit-line (assoc-default :line nim-smie--line-info)))
+      ;; Put a terminator to restrict calculation.
+      ;; An empty token means point did not move (paren or EOB); turning it
+      ;; into ";" makes smie-next-sexp loop forever, and `nim-smie--line-info'
+      ;; can be stale when called outside of indentation (e.g. forward-sexp).
+      (if (and limit-line
+               (not (string-empty-p tok))
+               (< limit-line (line-number-at-pos)))
           (setq tok ";"))
       tok)))
 

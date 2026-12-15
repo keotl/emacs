@@ -1,7 +1,11 @@
 ;;; nim.el --- -*- lexical-binding: t; -*-
 
+;; Vendored nim-mode (patched nim-mode-forward-token infinite loop).
+(use-package epc :ensure t :defer t)
+(use-package commenter :ensure t :defer t)
+(load (concat (file-name-directory load-file-name) "../vendor/nim-mode/nim-mode-autoloads.el"))
+
 (use-package nim-mode
-  :ensure t
   :hook (
          (nim-mode . eglot-ensure)
          )
