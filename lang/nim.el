@@ -8,6 +8,9 @@
 (use-package nim-mode
   :hook (
          (nim-mode . eglot-ensure)
+         (nim-mode . (lambda ()
+                  (setq-local eglot-workspace-configuration
+                              '(:nim (:useNimCheck t)))))
          )
   )
 
